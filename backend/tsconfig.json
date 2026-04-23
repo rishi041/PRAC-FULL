@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    /* Output directory for compiled JavaScript files */
+    "outDir": "./dist",
+
+    /* Source directory for TypeScript files */
+    "rootDir": "./src",
+
+    /* Enable strict type checking for better code quality */
+    "strict": true,
+
+    /* Use modern ES module syntax */
+    "module": "commonjs",
+    "target": "ES2020",
+    "moduleResolution": "node",
+
+    /* Allow default imports from modules without a default export */
+    "esModuleInterop": true,
+
+    /* Generate source maps for debugging */
+    "sourceMap": true,
+
+    /* Skip type checking of declaration files for faster compilation */
+    "skipLibCheck": true,
+
+    /* Ensure consistent casing in import paths */
+    "forceConsistentCasingInFileNames": true,
+
+    /* Resolve JSON files as modules */
+    "resolveJsonModule": true,
+
+    /* Emit decorator metadata (useful for some ORMs) */
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

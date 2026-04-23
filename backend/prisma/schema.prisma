@@ -1,0 +1,89 @@
+// ===========================================
+// Prisma Schema - Database Models
+// ===========================================
+// This file defines your database structure.
+// Think of it like a blueprint for your tables.
+//
+// After changing this file, run:
+//   npx prisma migrate dev --name <description>
+// This creates SQL migration files and updates your database.
+
+// Generator: tells Prisma to generate a TypeScript client
+// so we can interact with the DB using JavaScript/TypeScript
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Datasource: tells Prisma which database to connect to
+// The URL comes from the .env file
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ===========================================
+// Enum: Role
+// ===========================================
+// Enums restrict a field to specific values.
+// A user can ONLY be "USER" or "ADMIN" - nothing else.
+enum Role {
+  USER
+  ADMIN
+}
+
+// ===========================================
+// Model: User
+// ===========================================
+// Represents a registered user in the system.
+// Each user has a role, can own documents, and can have refresh tokens.
+model User {
+  id        String   @id @default(uuid())  // UUID is more secure than auto-increment (can't guess IDs)
+  name      String
+  email     String   @unique               // No two users can have the same email
+  password  String                         // Stored as bcrypt hash, NEVER plain text
+  role      Role     @default(USER)        // New users are "USER" by default
+
+  createdAt DateTime @default(now())       // Auto-set when the record is created
+
+  // Relations: a user can have many documents and refresh tokens
+  // onDelete: Cascade means if user is deleted, their docs and tokens are also deleted
+  documents     Document[]
+  refreshTokens RefreshToken[]
+}
+
+// ===========================================
+// Model: RefreshToken
+// ===========================================
+// Stores refresh tokens in the database.
+// Why store them? So we can:
+//   1. Invalidate them on logout (delete from DB)
+//   2. Implement token rotation (delete old, create new on refresh)
+//   3. Revoke all sessions (delete all tokens for a user)
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique               // The actual JWT refresh token string
+  userId    String                         // Which user this token belongs to
+  expiresAt DateTime                       // When this token expires (checked on refresh)
+  createdAt DateTime @default(now())
+
+  // Relation: this token belongs to one user
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ===========================================
+// Model: Document
+// ===========================================
+// Represents an uploaded file (PDF, image, etc.)
+// The actual file is stored on disk; this stores metadata.
+model Document {
+  id        String   @id @default(uuid())
+  fileName  String                         // Original filename (e.g., "report.pdf")
+  mimeType  String                         // File type (e.g., "application/pdf", "image/png")
+  fileSize  Int                            // Size in bytes (for display and validation)
+  filePath  String                         // Path to file on disk (e.g., "./uploads/abc-123.pdf")
+  userId    String                         // Who uploaded this document
+  createdAt DateTime @default(now())
+
+  // Relation: this document belongs to one user
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
